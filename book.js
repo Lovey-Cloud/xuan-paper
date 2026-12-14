@@ -2,10 +2,14 @@ const book = document.querySelector('#book');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const pictures = new Map();
 const W = 780, H = 542;
+function artPath(id) {
+  const versions={'2':'paper-blank','ink-original':'2','3-1':'material-1-center','3-2':'material-2-center'};
+  return './art/'+(versions[id] || id)+'.webp';
+}
 function picture(id) {
   if (!pictures.has(id)) {
     const bitmap = new Image();
-    bitmap.src = './art/' + id + '.webp';
+    bitmap.src = artPath(id);
     pictures.set(id, bitmap.decode().then(() => bitmap).catch(error => {
       pictures.delete(id);
       throw error;
@@ -93,6 +97,7 @@ function animate(duration,draw) {
   });
 }
 function scrollToChapter(hash) {
+  book.classList.toggle('opened',hash!=='#cover');
   const section=document.getElementById(hash.slice(1));
   section.focus({preventScroll:true});
   section.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});
@@ -103,18 +108,18 @@ function makeChapter([id,title,english,first,wash],index) {
   const section=document.createElement('section');
   section.id=id;section.tabIndex=-1;section.setAttribute('aria-label',title);
   if(wash) section.style.setProperty('--paper',wash);
-  section.innerHTML=`<div class="stage"><img src="./art/${first}.webp" loading="${index?'lazy':'eager'}" alt=""><div class="spots"></div></div>
+  section.innerHTML=`<div class="stage"><img src="${artPath(first)}" loading="${index?'lazy':'eager'}" alt=""><div class="spots"></div></div>
     <p class="hint sr" aria-live="polite"></p><button class="turn" aria-label="${index===chapters.length-1?'回到封面':'下一幕：'+next[1]}">${index===chapters.length-1?'↟':'↓'}</button>`;
   book.append(section);
   const find=selector=>section.querySelector(selector);
   const img=find('img'),stage=find('.stage'),spots=find('.spots'),hint=find('.hint');
   const turn=find('.turn');
   turn.onclick=()=>scrollToChapter('#'+next[0]);
-  const gathered=new Set(),ingredients=new Set();
-  let current=first, busy=false, potLayer=null;
+  const gathered=new Set(),ingredients=new Set(),inked=new Set();
+  let current=first, busy=false, compositeLayer=null;
   function render() {
     const scene=scenes[current];
-    let choices=scene.actions;
+    let choices=current==='2'?paperActions(inked):scene.actions;
     let instruction=scene.hint;
     if(current==='4' && gathered.size) {
       choices=choices.filter((_,i)=>!gathered.has(i?'straw':'bark'));
@@ -132,6 +137,11 @@ function makeChapter([id,title,english,first,wash],index) {
       const [x,y,w,h]=item.box;
       hot.className='spot';hot.setAttribute('aria-label',item.label);
       Object.assign(hot.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});
+      if(item.outline) {
+        const points=item.outline.map(([px,py])=>(px-x)/w*100+'% '+(py-y)/h*100+'%');
+        hot.style.clipPath='polygon('+points.join(',')+')';
+      }
+      addHandCue(spots,current,item);
       hot.onclick=event=>activate(item,event.detail===0);
       spots.append(hot);
     }
@@ -156,9 +166,30 @@ function makeChapter([id,title,english,first,wash],index) {
         motion=target;nextParts.add(Number(target.slice(-1)));
         target=nextParts.size===3?'IMG_0536':'IMG_0532';
       }
-      const from=potLayer || await picture(current);
+      const dipping=target.startsWith('ink-');
+      const sampleIndex=dipping?Number(target.slice(4)):null;
+      if(dipping)target='2';
+      const from=compositeLayer || await picture(current);
       let to=await picture(target);
       let composite=null;
+      let inkSource, dryPaper;
+      if(target==='2') {
+        inkSource=await picture('ink-original');
+        composite=document.createElement('canvas');
+        composite.width=to.width;composite.height=to.height;
+        const c=composite.getContext('2d');
+        c.scale(composite.width/W,composite.height/H);layer(c,to);
+        for(const i of inked) {
+          if(i!==sampleIndex) spreadInk(c,inkSource,paperSamples[i],1);
+        }
+        if(dipping) {
+          dryPaper=document.createElement('canvas');
+          dryPaper.width=composite.width;dryPaper.height=composite.height;
+          dryPaper.getContext('2d').drawImage(composite,0,0);
+          spreadInk(c,inkSource,paperSamples[sampleIndex],1);
+        }
+        to=composite;
+      }
       if(target==='IMG_0532' && nextParts.size) {
         const filled=await picture('IMG_0536');
         composite=document.createElement('canvas');composite.width=to.width;composite.height=to.height;
@@ -170,15 +201,24 @@ function makeChapter([id,title,english,first,wash],index) {
       overlay.width=Math.min(1560,Math.max(780,Math.ceil(stage.clientWidth*devicePixelRatio)));overlay.height=Math.round(overlay.width*H/W);
       stage.insertBefore(overlay,spots);
       const ctx=overlay.getContext('2d');ctx.scale(overlay.width/W,overlay.height/H);
-      await animate(motion?850:270,p=>paintMotion(ctx,from,to,motion,p));
-      img.src='./art/'+target+'.webp';await img.decode();
-      potLayer?.remove();potLayer=composite;
+      if(dipping) {
+        await animate(1100,p=>paintInkDrop(ctx,dryPaper,inkSource,sampleIndex,p));
+      } else {
+        await animate(motion?850:270,p=>paintMotion(ctx,from,to,motion,p));
+      }
+      img.src=artPath(target);await img.decode();
+      compositeLayer?.remove();compositeLayer=composite;
       if(composite)stage.insertBefore(composite,spots);
+      if(dipping)inked.add(sampleIndex);
       current=target;
       gathered.clear();nextGathered.forEach(x=>gathered.add(x));
       ingredients.clear();nextParts.forEach(x=>ingredients.add(x));
       render();
-      if(restoreFocus)spots.firstElementChild.focus({preventScroll:true});
+      if(restoreFocus) {
+        const nextLabel=dipping?'查看'+paperSamples[sampleIndex].name+'配笔':null;
+        const nextButton=nextLabel?spots.querySelector('[aria-label="'+nextLabel+'"]'):spots.querySelector('button');
+        nextButton?.focus({preventScroll:true});
+      }
       // Result drawings without a painted next button rest briefly, then progress in place.
       if(['4-3','4-5','7-1'].includes(current)) {
         followTimer=setTimeout(()=>activate(scenes[current].actions[0],false),1800);

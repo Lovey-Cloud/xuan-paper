@@ -1,15 +1,7 @@
-# 宣纸 · 制作流程交互网页
+# 宣纸 · 手绘工艺册
 
-以交互绘本的形式呈现宣纸的种类区分与制作流程：两材成纸、三种宣纸试墨、青檀皮与沙田稻草、浸泡到制浆、捞纸水波、刷墙晒纸。
+以 32 张手绘分镜呈现纸性、识材、采料、皮草加工、蒸煮与摊晒。纵向滚动切换章节，点击画面或文字按钮操作本页。工序目录可直接跳转。
 
-- 单文件自包含：`index.html`（CSS / JS / 图片素材全部内联，无外部依赖）
-- 原生 HTML / CSS / JavaScript，无构建工具
-- 捞纸章节的水波折射由 WebGL 片元着色器实时计算；晒纸章节为 Canvas 擦除交互
+打开 `index.html` 即可预览。页面使用原生 HTML、CSS、JavaScript 和本地 WebP 插图，无需构建。
 
-## 本地预览
-
-直接用浏览器打开 `index.html` 即可。
-
-## 在线预览
-
-https://lovey-cloud.github.io/xuan-paper/
+[在线体验](https://lovey-cloud.github.io/xuan-paper/)

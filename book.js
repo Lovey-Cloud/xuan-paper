@@ -1,5 +1,4 @@
 const book = document.querySelector('#book');
-const menu = document.querySelector('#index');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const pictures = new Map();
 const W = 780, H = 542;
@@ -99,20 +98,18 @@ function scrollToChapter(hash) {
   section.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});
 }
 function makeChapter([id,title,english,first,wash],index) {
+  let followTimer;
   const next=chapters[(index+1)%chapters.length];
-  const tag=index===0?'h1':'h2';
   const section=document.createElement('section');
-  section.id=id; section.tabIndex=-1;section.setAttribute('aria-labelledby',id+'-title');
-  if(wash) section.style.setProperty('--wash',wash);
-  section.innerHTML=`<div class="layout"><div class="intro"><span class="leaf">工艺册 · ${String(index+1).padStart(2,'0')} / ${chapters.length}</span>
-  <div class="title"><${tag} id="${id}-title">${title}</${tag}><span class="english" lang="en">${english}</span></div>
-  <p class="hint" aria-live="polite"></p><div class="actions"></div></div>
-  <figure><div class="stage"><img src="./art/${first}.webp" loading="${index?'lazy':'eager'}" alt=""><div class="spots"></div></div>
-  <figcaption><span>${title}</span><span class="track" aria-hidden="true"><i style="width:${(index+1)/chapters.length*100}%"></i></span>
-  <a href="#${next[0]}">${index===chapters.length-1?'回到封面 ↑':'下页 · '+next[1]+' ↓'}</a></figcaption></figure></div>`;
+  section.id=id;section.tabIndex=-1;section.setAttribute('aria-label',title);
+  if(wash) section.style.setProperty('--paper',wash);
+  section.innerHTML=`<div class="stage"><img src="./art/${first}.webp" loading="${index?'lazy':'eager'}" alt=""><div class="spots"></div></div>
+    <p class="hint sr" aria-live="polite"></p><button class="turn" aria-label="${index===chapters.length-1?'回到封面':'下一幕：'+next[1]}">${index===chapters.length-1?'↟':'↓'}</button>`;
   book.append(section);
   const find=selector=>section.querySelector(selector);
-  const img=find('img'),stage=find('.stage'),spots=find('.spots'),actions=find('.actions'),hint=find('.hint');
+  const img=find('img'),stage=find('.stage'),spots=find('.spots'),hint=find('.hint');
+  const turn=find('.turn');
+  turn.onclick=()=>scrollToChapter('#'+next[0]);
   const gathered=new Set(),ingredients=new Set();
   let current=first, busy=false, potLayer=null;
   function render() {
@@ -128,25 +125,24 @@ function makeChapter([id,title,english,first,wash],index) {
       if(ingredients.size) instruction='已投 '+ingredients.size+' 种材料，继续点余下的材料。';
     }
     hint.textContent=instruction;img.alt=title+'。'+instruction;
-    actions.replaceChildren();spots.replaceChildren();
+    section.style.setProperty('--edges','url("./edges/'+current+'.jpg")');
+    spots.replaceChildren();
     for(const item of choices) {
-      const hot=document.createElement('button'), label=document.createElement('button');
+      const hot=document.createElement('button');
       const [x,y,w,h]=item.box;
-      hot.className='spot';hot.setAttribute('aria-label',item.label);hot.tabIndex=-1;
+      hot.className='spot';hot.setAttribute('aria-label',item.label);
       Object.assign(hot.style,{left:x/W*100+'%',top:y/H*100+'%',width:w/W*100+'%',height:h/H*100+'%'});
-      label.textContent=item.label;
-      hot.onclick=()=>activate(item,false);
-      label.onclick=()=>activate(item,true);
-      spots.append(hot);actions.append(label);
+      hot.onclick=event=>activate(item,event.detail===0);
+      spots.append(hot);
     }
-    if(current!==first || ingredients.size || gathered.size) {
-      const reset=document.createElement('button');reset.textContent='重玩本页';
-      reset.onclick=()=>activate({target:first,reset:true},true);actions.append(reset);
-    }
+    // The drawing supplies its own next button in these frames.
+    turn.hidden=choices.some(item=>item.target.startsWith('#'));
   }
   async function activate(item,restoreFocus) {
     if(busy) return;
+    if(item.target==='#cover') {location.hash='cover';location.reload();return;}
     if(item.target.startsWith('#')) {scrollToChapter(item.target);return;}
+    clearTimeout(followTimer);
     busy=true;section.setAttribute('aria-busy','true');
     let overlay;
     try {
@@ -182,17 +178,19 @@ function makeChapter([id,title,english,first,wash],index) {
       gathered.clear();nextGathered.forEach(x=>gathered.add(x));
       ingredients.clear();nextParts.forEach(x=>ingredients.add(x));
       render();
-      if(restoreFocus)actions.firstElementChild.focus({preventScroll:true});
+      if(restoreFocus)spots.firstElementChild.focus({preventScroll:true});
+      // Result drawings without a painted next button rest briefly, then progress in place.
+      if(['4-3','4-5','7-1'].includes(current)) {
+        followTimer=setTimeout(()=>activate(scenes[current].actions[0],false),1800);
+      }
     } catch(error) {
       hint.textContent='这张画未能载入，请再点一次。';console.error(error);
     } finally {overlay?.remove();busy=false;section.removeAttribute('aria-busy');}
   }
   render();
-  const link=document.createElement('a');link.href='#'+id;link.textContent=title;
-  const num=document.createElement('small');num.textContent=String(index+1).padStart(2,'0');link.append(num);
-  link.onclick=()=>menu.close();menu.querySelector('nav').append(link);
+  section.addEventListener('keydown',event=>{
+    if(event.key==='Home') {event.preventDefault();scrollToChapter('#cover');}
+    if(event.key==='Escape' && current!==first) activate({target:first,reset:true},true);
+  });
 }
 chapters.forEach(makeChapter);
-document.querySelector('#contents').onclick=()=>menu.showModal();
-document.querySelector('#close').onclick=()=>menu.close();
-menu.addEventListener('click',event=>{if(event.target===menu)menu.close();});

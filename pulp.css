@@ -1,0 +1,95 @@
+/* All hotspots and animation use the same sheet, even when the two halves
+   are stacked for a narrow screen. The paper itself carries the lettering. */
+#pulp {
+  background:#f1b7c7 url('./edges/IMG_0546.jpg') center/100% 100%;
+  --ink:#953348;
+}
+.pulp-composition,.pulp-window,.pulp-sheet {width:100%;height:100%;position:relative}
+.pulp-composition {max-width:190svh;margin:auto}
+.pulp-window {overflow:hidden;overflow:clip}
+.pulp-sheet {container-type:inline-size}
+.drawing,.pulp-sheet canvas,.pulp-hotspots {position:absolute;inset:0;width:100%;height:100%;display:block}
+.pulp-sheet canvas[hidden]{display:none}
+.workers {display:none}
+.spot {background:transparent;position:absolute;border:0;padding:0;cursor:pointer;color:var(--ink);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.spot:focus-visible,.mixer :focus-visible {outline:2px dashed #96364c;outline-offset:1px;border-radius:4px}
+.spot:active {transform:scale(.98)}
+.spot::before,.spot::after {pointer-events:none;position:absolute;content:""}
+.paper-next::after {inset:14.5% 5.1%;transition:box-shadow .2s,background .2s}
+#pulp:not([aria-busy]) .paper-next:hover::after {box-shadow:0 0 1.2cqw #fff9a399,inset 0 0 .8cqw #e3a57744;background:#fff9d126}
+.hand-yellow::after {width:34%;height:32.5%;left:33%;top:33.5%;border-radius:50%;animation:ink-pulse 1.75s ease-out infinite;color:#fdf885}
+.hand-pink::after {width:10%;height:65%;left:var(--center);top:50%;translate:-50% -50%;border-radius:50%;color:#df7384;animation:ink-pulse 1.85s ease-out infinite;animation-delay:var(--delay,0s)}
+.hand-pink:nth-child(2){--delay:.26s}
+.hand-pink:nth-child(3){--delay:.52s}
+.hand-pink:is(:hover,:focus-visible)::before {inset:91% 11% 4% 3%;border-bottom:2px solid #c64f6f77;border-radius:50%}
+@keyframes ink-pulse {0%{opacity:.85;box-shadow:0 0 .25cqw 0 currentColor;scale:.9}85%,100%{opacity:0;box-shadow:0 0 .4cqw .1cqw currentColor;scale:1.7}}
+.blade {cursor:grab;touch-action:none}
+.blade:active {cursor:grabbing}
+#pulp[aria-busy] .spot {cursor:wait}
+#pulp[aria-busy] .spot::after,#pulp[aria-busy] .spot::before {display:none}
+.mix-jar {position:absolute;background-image:url('./art/pulp-10.webp');animation:tilt .65s ease-out;pointer-events:none;transform-origin:50% 90%}
+.mix-jar:last-child {animation-delay:.18s;--tilt:-7deg}
+@keyframes tilt {0%,100%{transform:none}42%{transform:rotate(var(--tilt,7deg)) translateY(-3%)}}
+.mixer {position:absolute;display:flex;flex-direction:column;justify-content:space-between;padding:0 2.1cqw;
+  font:500 1.83cqw/1.25 "Kaiti SC","STKaiti","KaiTi","FangSong",serif;color:#963848;background:#fcf7b9;
+  box-shadow:0 0 .6cqw .25cqw #fcf7b9;animation:appear-note .34s ease-out}
+.mix-name,.amounts,.mix-nav {display:flex;align-items:baseline;justify-content:space-between}
+.mix-name strong {font-size:2.18cqw;letter-spacing:.12em}
+.mix-name span,.mix-nav span {font-size:1.54cqw}
+.mix-nav button {cursor:pointer;border:0;background:transparent;color:inherit;padding:0;border-bottom:.09em solid #ae5d61;font:inherit;font-size:1.64cqw}
+.mixer input {width:100%;height:2.35cqw;margin:0;cursor:ew-resize;background:transparent;appearance:none;--groove:linear-gradient(90deg,#aa3e51 var(--ratio),#e5b57f var(--ratio))}
+.mixer input::-webkit-slider-runnable-track {height:.54cqw;border-radius:1cqw;background:var(--groove)}
+.mixer input::-moz-range-track {height:.54cqw;border-radius:1cqw;background:var(--groove)}
+.mixer input::-webkit-slider-thumb {-webkit-appearance:none;border:.14cqw solid #b35962;background:#ffbcc0;width:1.99cqw;height:1.99cqw;margin-top:-.75cqw;border-radius:50%}
+.mixer input::-moz-range-thumb {border:.14cqw solid #b35962;background:#ffbcc0;width:1.99cqw;height:1.99cqw;border-radius:50%}
+@keyframes appear-note {from{opacity:0;transform:translateY(6%)}to{opacity:1;transform:none}}
+/* Portrait: the figure and note are laid out above one another. Keep tap
+   targets inside the same clipped sheet so keyboard focus cannot shift the art. */
+@media (max-aspect-ratio:1/1) {
+  #pulp {background:#fac9d3 url('./art/pulp-2.webp') no-repeat 82% 29% / 420% 460%}
+  .pulp-composition {display:flex;align-items:center;justify-content:center;flex-direction:column;width:100%;--sheet:min(100%,61svh);--free:calc(100svh - min(136.33vw,83.16svh));}
+  #pulp .pulp-window {width:var(--sheet);height:auto;aspect-ratio:845/1152;flex:none;overflow:clip}
+  #pulp .pulp-sheet {width:242.366864%;height:123.52431%;left:-136.095%;top:-8.68%;position:absolute}
+  .workers {display:block;mask-composite:intersect;position:relative;width:min(100%,var(--free)*1.202);height:min(var(--free),86vw);flex:none;
+    background:url('./art/pulp-2.webp') no-repeat left 75% / auto 145%;
+    mask-image:linear-gradient(0deg,transparent 0,#000 10%,#000 96%,transparent 100%),linear-gradient(to right,transparent,#000 7%,#000 93%,transparent)}
+  .pulp-window {mask-composite:intersect;mask-image:linear-gradient(to bottom,transparent,#000 3%,#000 97%,transparent),linear-gradient(to right,transparent,#000 2%,#000 98%,transparent)}
+  #pulp[data-frame="2"] .workers {display:none}
+  #pulp[data-frame="2"] .pulp-window {width:min(100%,82svh);height:auto;aspect-ratio:1190/1423;mask-image:linear-gradient(to bottom,transparent,#000 5%,#000 84%,transparent),linear-gradient(to left,transparent,#000 3%,#000 98%,transparent)}
+  #pulp[data-frame="2"] .pulp-sheet {width:172.10084%;height:100%;left:0;top:0}
+  #pulp:not([data-frame="2"]) .pulp-window {animation:unfold .35s ease-out}
+  .hand-yellow::before {inset:17%;border-radius:50%;animation:ink-pulse 1.55s ease-out infinite;color:#fff799}
+  .hand-yellow::after {display:none}
+}
+@keyframes unfold {from{opacity:.12;transform:translateY(2.5%)}to{opacity:1;transform:none}}
+@media (max-aspect-ratio:1/1) and (min-aspect-ratio:5/9) {
+  .workers {margin-left:16vw}
+  .pulp-composition::before {
+    content:"";position:absolute;top:5.4svh;left:3vw;width:min(29vw,20svh);aspect-ratio:4.31/1;
+    background:url('./art/pulp-2.webp') no-repeat 2.95% 4.72% / 507% auto;
+  }
+  #pulp[data-frame="2"] .pulp-composition::before {display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #pulp *,#pulp *::after,#pulp *::before {animation:none!important;transition:none!important}
+}
+.paper-next.finish {font:2.55cqw/1.1 "Kaiti SC","STKaiti","KaiTi",serif;letter-spacing:.09em;text-indent:.09em;color:#983948}
+.paper-next.finish::before {background:#fcf7bb;inset:22% 13.1% 21%;z-index:-1}
+.paper-next.finish {isolation:isolate}
+#pulp .pulp-composition {min-width:0}
+#pulp .pulp-window {max-width:100%}
+@media (max-aspect-ratio:1/1) {
+  #pulp .pulp-composition {width:100%;max-width:100%;min-height:0;min-width:0}
+  #pulp[data-frame="2"] .pulp-window {mask-image:linear-gradient(to bottom,transparent,#000 3%,#000 87%,transparent),linear-gradient(to left,transparent,#000 2%,#000 98%,transparent)}
+  .mixer input{height:2.85cqw}
+  .mixer input::-webkit-slider-thumb {height:2.68cqw;width:2.68cqw;margin-top:-1.075cqw}
+  .mixer input::-moz-range-thumb {height:2.68cqw;width:2.68cqw}
+}
+/* Let the real paper show through towards the edges at tall ratios. */
+@media (max-aspect-ratio:1/1) {
+  #pulp:not([data-frame="2"]) .workers {
+    mask-image:linear-gradient(0deg,transparent 0,#000 8%,#000 97%,transparent 100%),linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);
+    mask-composite:intersect;
+  }
+  #pulp .pulp-window {mask-composite:intersect}
+}

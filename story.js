@@ -9,7 +9,8 @@ const chapters = [
   ['straw','浸草','Soaking the Straw','10','#cce7df'],
   ['straw-sieve','晒草','Drying the Straw','13','#cce7df'],
   ['pot','蒸煮','At the Cauldron','IMG_0532'],
-  ['hillside','摊晒','On the Hillside','IMG_0544']
+  ['hillside','摊晒','On the Hillside','IMG_0544'],
+  ['pulp','制浆','Pulping','pulp-2']
 ];
 function action(label, target, box, motion) { return {label,target,box,motion}; }
 function frame(hint,...actions) { return {hint,actions}; }
@@ -46,6 +47,6 @@ const scenes = {
   'IMG_0536':frame('三样材料齐了，点锅盖开始蒸煮。',action('合上锅盖','IMG_0537',[207,106,247,122],'steam')),
   'IMG_0537':frame('锅里的材料正在蒸煮。',action('查看火候','IMG_0538',[343,405,127,58])),
   'IMG_0538':frame('揭开这一页，把蒸煮过的皮草带到山坡。',action('去摊晒','#hillside',[343,405,127,58])),
-  'IMG_0544':frame('把右侧的皮草摊在山坡上，让日光和雨露接手。',action('摊开皮草','IMG_0546',[448,57,252,171],'spread'),action('铺到山坡','IMG_0546',[0,319,413,217],'spread')),
-  'IMG_0546':frame('皮草铺满山坡。这本手绘工艺册在这里收卷。',action('回到封面','#cover',[523,354,124,60]))
+  'IMG_0544':frame('把右侧的皮草摊在山坡上，让日光和雨露接手。',action('摊开皮草','pulp-1',[448,57,252,171],'spread'),action('铺到山坡','pulp-1',[0,319,413,217],'spread')),
+  'pulp-1':frame('日晒雨淋之后，点 next 进入制浆。',action('下一步：制浆','#pulp',[523,358,124,54]))
 };

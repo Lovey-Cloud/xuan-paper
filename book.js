@@ -114,9 +114,10 @@ function makeChapter([id,title,english,first,wash],index) {
   const find=selector=>section.querySelector(selector);
   const img=find('img'),stage=find('.stage'),spots=find('.spots'),hint=find('.hint');
   const turn=find('.turn');
-  turn.onclick=()=>scrollToChapter('#'+next[0]);
+  turn.onclick=()=>next[0]==='pulp' ? openPulp(2) : scrollToChapter('#'+next[0]);
   const gathered=new Set(),ingredients=new Set(),inked=new Set();
-  let current=first, busy=false, compositeLayer=null;
+  let current=id==='hillside' && location.hash==='#pulp-start'?'pulp-1':first, busy=false, compositeLayer=null;
+  if(current!==first) img.src=artPath(current);
   function render() {
     const scene=scenes[current];
     let choices=current==='2'?paperActions(inked):scene.actions;
@@ -151,6 +152,7 @@ function makeChapter([id,title,english,first,wash],index) {
   async function activate(item,restoreFocus) {
     if(busy) return;
     if(item.target==='#cover') {location.hash='cover';location.reload();return;}
+    if(item.target==='#pulp') {openPulp(2,restoreFocus);return;}
     if(item.target.startsWith('#')) {scrollToChapter(item.target);return;}
     clearTimeout(followTimer);
     busy=true;section.setAttribute('aria-busy','true');
@@ -233,4 +235,4 @@ function makeChapter([id,title,english,first,wash],index) {
     if(event.key==='Escape' && current!==first) activate({target:first,reset:true},true);
   });
 }
-chapters.forEach(makeChapter);
+chapters.forEach((chapter, index) => chapter[0] === 'pulp' ? mountPulp() : makeChapter(chapter, index));

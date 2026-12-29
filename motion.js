@@ -1,4 +1,4 @@
-﻿// Move only the brushwork inside the note. No fonts or external libraries are needed.
+// Move only the brushwork inside the note. No fonts or external libraries are needed.
 async function pulpMotion(c, from, to, prev, art, plain, alive, showTool) {
   const pi=Math.PI;
   const clamp=u=>Math.max(0,Math.min(1,u));
@@ -154,4 +154,3 @@ async function pulpMotion(c, from, to, prev, art, plain, alive, showTool) {
   }
   await run(340,t=>{draw(prev);draw(art,ease(t));});
 }
-

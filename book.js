@@ -1,4 +1,4 @@
-﻿const book = document.querySelector('#book');
+const book = document.querySelector('#book');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const pictures = new Map();
 const W = 780, H = 542;
@@ -109,7 +109,7 @@ function makeChapter([id,title,english,first,wash],index) {
   section.id=id;section.tabIndex=-1;section.setAttribute('aria-label',title);
   if(wash) section.style.setProperty('--paper',wash);
   section.innerHTML=`<div class="stage"><img src="${artPath(first)}" loading="${index?'lazy':'eager'}" alt=""><div class="spots"></div></div>
-    <p class="hint sr" aria-live="polite"></p><button class="turn" aria-label="${index===chapters.length-1?'鍥炲埌灏侀潰':'涓嬩竴骞曪細'+next[1]}">${index===chapters.length-1?'鈫?:'鈫?}</button>`;
+    <p class="hint sr" aria-live="polite"></p><button class="turn" aria-label="${index===chapters.length-1?'回到封面':'下一幕：'+next[1]}">${index===chapters.length-1?'↟':'↓'}</button>`;
   book.append(section);
   const find=selector=>section.querySelector(selector);
   const img=find('img'),stage=find('.stage'),spots=find('.spots'),hint=find('.hint');
@@ -124,13 +124,13 @@ function makeChapter([id,title,english,first,wash],index) {
     let instruction=scene.hint;
     if(current==='4' && gathered.size) {
       choices=choices.filter((_,i)=>!gathered.has(i?'straw':'bark'));
-      instruction=gathered.has('bark')?'鐨枡宸叉敹濂姐€傜偣鍙宠竟鐨勫伐鍖犳敹绋昏崏銆?:'鑽夋枡宸叉敹濂姐€傜偣宸﹁竟鐨勫伐鍖犲彇鏍戠毊銆?;
+      instruction=gathered.has('bark')?'皮料已收好。点右边的工匠收稻草。':'草料已收好。点左边的工匠取树皮。';
     }
     if(current==='IMG_0532') {
       choices=choices.filter((_,i)=>!ingredients.has(i));
-      if(ingredients.size) instruction='宸叉姇 '+ingredients.size+' 绉嶆潗鏂欙紝缁х画鐐逛綑涓嬬殑鏉愭枡銆?;
+      if(ingredients.size) instruction='已投 '+ingredients.size+' 种材料，继续点余下的材料。';
     }
-    hint.textContent=instruction;img.alt=title+'銆?+instruction;
+    hint.textContent=instruction;img.alt=title+'。'+instruction;
     section.style.setProperty('--edges','url("./edges/'+current+'.jpg")');
     spots.replaceChildren();
     for(const item of choices) {
@@ -142,8 +142,7 @@ function makeChapter([id,title,english,first,wash],index) {
         const points=item.outline.map(([px,py])=>(px-x)/w*100+'% '+(py-y)/h*100+'%');
         hot.style.clipPath='polygon('+points.join(',')+')';
       }
-      const hideCue = ['7','7-1','7-2','8','9','10','11','12','13','15','IMG_0532','IMG_0536','IMG_0537','IMG_0538','IMG_0544','pulp-1'].includes(current);
-      if(!hideCue) addHandCue(spots,current,item);
+      addHandCue(spots,current,item);
       hot.onclick=event=>activate(item,event.detail===0);
       spots.append(hot);
     }
@@ -197,8 +196,7 @@ function makeChapter([id,title,english,first,wash],index) {
         const filled=await picture('IMG_0536');
         composite=document.createElement('canvas');composite.width=to.width;composite.height=to.height;
         const c=composite.getContext('2d');c.scale(composite.width/W,composite.height/H);layer(c,to);
-        const pile = [[150,182,86,52],[162,169,86,52],[174,156,86,52]];
-        [...nextParts].forEach((i, order) => { patch(c,filled,ingredientAreas[i]); patch(c,filled,pile[order] || pile[2]); });
+        for(const i of nextParts) { patch(c,filled,ingredientAreas[i]);patch(c,filled,potWindows[i]); }
         to=composite;
       }
       overlay=document.createElement('canvas');
@@ -219,7 +217,7 @@ function makeChapter([id,title,english,first,wash],index) {
       ingredients.clear();nextParts.forEach(x=>ingredients.add(x));
       render();
       if(restoreFocus) {
-        const nextLabel=dipping?'鏌ョ湅'+paperSamples[sampleIndex].name+'閰嶇瑪':null;
+        const nextLabel=dipping?'查看'+paperSamples[sampleIndex].name+'配笔':null;
         const nextButton=nextLabel?spots.querySelector('[aria-label="'+nextLabel+'"]'):spots.querySelector('button');
         nextButton?.focus({preventScroll:true});
       }
@@ -228,7 +226,7 @@ function makeChapter([id,title,english,first,wash],index) {
         followTimer=setTimeout(()=>activate(scenes[current].actions[0],false),1800);
       }
     } catch(error) {
-      hint.textContent='杩欏紶鐢绘湭鑳借浇鍏ワ紝璇峰啀鐐逛竴娆°€?;console.error(error);
+      hint.textContent='这张画未能载入，请再点一次。';console.error(error);
     } finally {overlay?.remove();busy=false;section.removeAttribute('aria-busy');}
   }
   render();
@@ -238,5 +236,3 @@ function makeChapter([id,title,english,first,wash],index) {
   });
 }
 chapters.forEach((chapter, index) => chapter[0] === 'pulp' ? mountPulp() : makeChapter(chapter, index));
-
-

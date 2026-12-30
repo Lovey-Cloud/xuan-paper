@@ -19,28 +19,24 @@ function mountPulp(){
   m.scrollIntoView({behavior:reduced?'instant':'smooth'});
   m.focus({preventScroll:true});
   const mi=m.querySelector('#mix-image'), mc=m.querySelector('.mix-controls');
-  let s=2, a=false, b=false, timer=null, danceRounds=0;
+  let s=2, a=false, b=false, timer=null;
   const imgs={2:'mix-2',3:'mix-3',4:'mix-4',5:'mix-5',6:'mix-6',7:'mix-7',8:'mix-8',9:'mix-9',10:'mix-10',11:'mix-11',13:'mix-13',12:'mix-12'};
-  function btn(cls,rect,fn){const x=document.createElement('button');x.type='button';x.className=cls;if(rect)Object.assign(x.style,{left:rect[0]+'%',top:rect[1]+'%',width:rect[2]+'%',height:rect[3]+'%'});x.onclick=fn;mc.append(x);return x;}
+  function btn(cls,rect,fn){const x=document.createElement('button');x.type='button';x.className=cls;if(rect)Object.assign(x.style,{left:rect[0]+'%',top:rect[1]+'%',width:rect[2]+'%',height:rect[3]+'%'});x.addEventListener('click',fn);mc.append(x);return x;}
  function swap(n,rise){clearTimeout(timer);s=n;if(reduced){mi.src='./art/'+imgs[s]+'.jpg';render();return;}mi.classList.add('fade');if(rise)mi.classList.add('rise');setTimeout(()=>{mi.src='./art/'+imgs[s]+'.jpg';const d=()=>mi.classList.remove('fade','rise');if(mi.complete&&mi.naturalWidth)d();else mi.onload=d;},200);render();}
- function dance(){
+ function danceStep(){
    clearTimeout(timer);
-   if(reduced){swap(9);return;}
-   timer=setTimeout(()=>{
-     danceRounds--;
-     if(danceRounds<=0){swap(9);}
-     else swap(s===7?8:7);
-   },600);
+   const next=s===7?8:9;
+   timer=setTimeout(()=>swap(next),1000);
  }
  function render(){
    mc.replaceChildren();
    if(s===2){btn('mix-hot',[19,47,12,7],()=>{a=true;swap(3)});btn('mix-hot',[19,78,12,7],()=>{b=true;swap(4)});}
    else if(s===3){if(!b)btn('mix-hot',[19,78,12,7],()=>{b=true;swap(5)});}
    else if(s===4){if(!a)btn('mix-hot',[19,47,12,7],()=>{a=true;swap(5)});}
-   else if(s===5){btn('mix-next',[41,76.5,18,7],()=>swap(6));}
-   else if(s===6){btn('mix-next',[52,73.5,18,7],()=>{danceRounds=3;swap(7)});}
-   else if(s===7){dance();}
-   else if(s===8){dance();}
+   else if(s===5){btn('mix-next',[42,75,16,7.5],()=>swap(6));}
+   else if(s===6){btn('mix-next',[54,73,17,7.5],()=>swap(7));}
+   else if(s===7){danceStep();}
+   else if(s===8){danceStep();}
    else if(s===9){btn('mix-next',[70.5,75,16,7.5],()=>swap(10));}
    else if(s===10){btn('mix-next',[70.5,75,16,7.5],()=>swap(11));}
    else if(s===11){btn('mix-next',[70.5,75,16,7.5],()=>swap(13));}

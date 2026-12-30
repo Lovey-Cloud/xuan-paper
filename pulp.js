@@ -21,6 +21,7 @@ function mountPulp(){
   const mi=m.querySelector('#mix-image'), mc=m.querySelector('.mix-controls');
   let s=2, a=false, b=false;
   const imgs={2:'mix-2',3:'mix-3',4:'mix-4',5:'mix-5',6:'mix-6',7:'mix-7',8:'mix-8',9:'mix-9',10:'mix-10',11:'mix-11',12:'mix-12',13:'mix-13',14:'mix-14',15:'mix-15',16:'mix-16',17:'mix-17',18:'mix-18',19:'mix-19',20:'mix-20',21:'mix-21',22:'mix-22',23:'mix-23',24:'mix-24'};
+  Object.values(imgs).forEach(n=>{const c=new Image();c.src='./art/'+n+'.jpg';});
   function btn(cls,rect,fn){const x=document.createElement('button');x.type='button';x.className=cls;if(rect)Object.assign(x.style,{left:rect[0]+'%',top:rect[1]+'%',width:rect[2]+'%',height:rect[3]+'%'});if(fn)x.addEventListener('click',fn);mc.append(x);return x;}
   function blank(fn){return btn('mix-blank',null,fn);}
   function drag(rect,fn){const x=btn('mix-drag',rect,null);let start=null,done=false;
@@ -28,7 +29,7 @@ function mountPulp(){
    x.addEventListener('pointermove',e=>{if(!start||done)return;const dx=e.clientX-start[0],dy=e.clientY-start[1];if(Math.hypot(dx,dy)>28){done=true;fn();}});
    const up=()=>{start=null};x.addEventListener('pointerup',up);x.addEventListener('pointercancel',up);
    return x;}
-  function swap(n){s=n;if(reduced){mi.src='./art/'+imgs[s]+'.jpg';render();return;}mi.classList.add('fade');setTimeout(()=>{mi.src='./art/'+imgs[s]+'.jpg';const d=()=>mi.classList.remove('fade');if(mi.complete&&mi.naturalWidth)d();else mi.onload=d;},200);render();}
+  function swap(n){s=n;mi.src='./art/'+imgs[s]+'.jpg';render();}
   function render(){
    mc.replaceChildren();
    if(s===2){btn('mix-hot',[19,47,12,7],()=>{a=true;swap(3)});btn('mix-hot',[19,78,12,7],()=>{b=true;swap(4)});}

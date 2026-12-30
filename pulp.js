@@ -14,14 +14,6 @@ function mountPulp(){
   const m=document.createElement('section'); m.id='mix'; m.className='simple-mix';
   m.innerHTML='<div class="mix-stage"><img id="mix-image" src="./art/mix-2.jpg" alt="配浆踏料步骤"><div class="mix-controls"></div></div>';
   book.append(m);
-  const mc=m.querySelector('.mix-controls');
-  function addBtn(cls,label){
-    const x=document.createElement('button'); x.type='button'; x.textContent=label; x.className=cls;
-    mc.append(x); return x;
-  }
-  mc.replaceChildren();
-  addBtn('mix-add','加入皮浆');
-  addBtn('mix-add','加入草浆');
  }
  openPulp=(initial=2)=>{step=initial; book.classList.add('opened'); render(); page.focus({preventScroll:true}); page.scrollIntoView({behavior:'smooth'});};
 }

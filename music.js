@@ -1,5 +1,5 @@
-// 背景音乐：卡农（D 大调，钢琴版，CC0）。封面点击后随首次操作响起，可随时手动关闭。
-const bgm = new Audio('./art/canon.mp3');
+// 背景音乐：封面点击后随首次操作响起，可随时手动关闭（右上角按钮）。
+const bgm = new Audio('./art/bgm.m4a');
 bgm.loop = true;
 bgm.volume = 0.5;
 bgm.preload = 'auto';

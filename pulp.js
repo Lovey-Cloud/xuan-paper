@@ -10,30 +10,42 @@ function mountPulp(){
  function render(){ spots.replaceChildren(); page.dataset.frame=step; status.textContent=labels[step]||''; img.src=`./art/pulp-${step}.webp`; if(step===2){setSpot('hand-yellow','点击黄色小手开始碓皮',[671,872,207,224],()=>go(3)); return;} if(step===5){const b=setSpot('blade','握住刀柄向下拖动',[1390,445,427,260],()=>go(6)); let y=null; b.onpointerdown=e=>{y=e.clientY;b.setPointerCapture(e.pointerId)}; b.onpointermove=e=>{if(y!==null&&e.clientY-y>24){y=null;go(6)}}; b.onpointerup=()=>y=null;} else if(step===8){setSpot('tool','点击查看碓草',[1240,389,630,337],()=>go(9));} if(step<10){setSpot('paper-next','下一步',[1410,1068,310,132],()=>go(step+1));} if(step===10){setSpot('paper-next finish','进入配浆踏料',[1410,1068,310,132],()=>openMix());}}
  function go(n){if(n>10)return; step=n; render();}
  openMix=function(){
+  book.classList.add('opened');
   page.hidden=true;
   const m=document.createElement('section'); m.id='mix'; m.className='simple-mix';
   m.innerHTML='<div class="mix-stage"><img id="mix-image" src="./art/mix-2.jpg" alt="配浆踏料步骤"><div class="mix-controls"></div></div>';
   book.append(m);
-  const mi=m.querySelector('#mix-image'), mc=m.querySelector('.mix-controls');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let s=2, a=false, b=false, timer=null;
+  m.scrollIntoView({behavior:reduced?'instant':'smooth'});
+  m.focus({preventScroll:true});
+  const mi=m.querySelector('#mix-image'), mc=m.querySelector('.mix-controls');
+  let s=2, a=false, b=false, timer=null, danceRounds=0;
   const imgs={2:'mix-2',3:'mix-3',4:'mix-4',5:'mix-5',6:'mix-6',7:'mix-7',8:'mix-8',9:'mix-9',10:'mix-10',11:'mix-11',13:'mix-13',12:'mix-12'};
   function btn(cls,rect,fn){const x=document.createElement('button');x.type='button';x.className=cls;if(rect)Object.assign(x.style,{left:rect[0]+'%',top:rect[1]+'%',width:rect[2]+'%',height:rect[3]+'%'});x.onclick=fn;mc.append(x);return x;}
  function swap(n,rise){clearTimeout(timer);s=n;if(reduced){mi.src='./art/'+imgs[s]+'.jpg';render();return;}mi.classList.add('fade');if(rise)mi.classList.add('rise');setTimeout(()=>{mi.src='./art/'+imgs[s]+'.jpg';const d=()=>mi.classList.remove('fade','rise');if(mi.complete&&mi.naturalWidth)d();else mi.onload=d;},200);render();}
+ function dance(){
+   clearTimeout(timer);
+   if(reduced){swap(9);return;}
+   timer=setTimeout(()=>{
+     danceRounds--;
+     if(danceRounds<=0){swap(9);}
+     else swap(s===7?8:7);
+   },600);
+ }
  function render(){
    mc.replaceChildren();
    if(s===2){btn('mix-hot',[19,47,12,7],()=>{a=true;swap(3)});btn('mix-hot',[19,78,12,7],()=>{b=true;swap(4)});}
    else if(s===3){if(!b)btn('mix-hot',[19,78,12,7],()=>{b=true;swap(5)});}
    else if(s===4){if(!a)btn('mix-hot',[19,47,12,7],()=>{a=true;swap(5)});}
-   else if(s===5){btn('mix-next',[44,76,12,8],()=>swap(6));}
-   else if(s===6){btn('mix-next',[56.8,72.9,10.1,8.8],()=>swap(7));}
-   else if(s===7){btn('mix-next',[40,72,20,9],()=>swap(8));}
-   else if(s===8){mi.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY(-7%) rotate(-3deg)'},{transform:'translateY(0) rotate(2deg)'},{transform:'translateY(-4%) rotate(0)'},{transform:'translateY(0)'}],{duration:1500,easing:'ease-in-out'});timer=setTimeout(()=>swap(9),1600);}
-   else if(s===9){btn('mix-next',[71.2,73.5,13.1,5.8],()=>swap(10));}
-   else if(s===10){btn('mix-next',[71.8,74.1,11.7,6.7],()=>swap(11));}
-   else if(s===11){btn('mix-next',[71.2,74.4,11.4,6.1],()=>swap(13));}
-   else if(s===13){btn('mix-next',[71.8,74.1,11.7,6.7],()=>swap(12));}
-   else{btn('mix-next',[71.2,74.4,11.4,6.1],()=>location.reload());}
+   else if(s===5){btn('mix-next',[41,76.5,18,7],()=>swap(6));}
+   else if(s===6){btn('mix-next',[52,73.5,18,7],()=>{danceRounds=3;swap(7)});}
+   else if(s===7){dance();}
+   else if(s===8){dance();}
+   else if(s===9){btn('mix-next',[70.5,75,16,7.5],()=>swap(10));}
+   else if(s===10){btn('mix-next',[70.5,75,16,7.5],()=>swap(11));}
+   else if(s===11){btn('mix-next',[70.5,75,16,7.5],()=>swap(13));}
+   else if(s===13){btn('mix-next',[70.5,75,16,7.5],()=>swap(12));}
+   else{btn('mix-next',[70.5,75,16,7.5],()=>location.reload());}
   }
   render();
  }

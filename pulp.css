@@ -93,3 +93,4 @@
   }
   #pulp .pulp-window {mask-composite:intersect}
 }
+.simple-mix{min-height:100svh;background:#efb5c7;display:grid;place-items:center}.mix-stage{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;overflow:hidden}.mix-stage>img{width:100%;height:100%;object-fit:contain;display:block}.mix-controls{position:absolute;inset:0}.mix-add{position:absolute;left:18%;top:52%;width:13%;padding:.5em;border:2px solid #a64b5b;background:#f8bfc3;color:#8c2e44;font:2.2cqw Georgia,serif;animation:ink-pulse 1.5s infinite;cursor:pointer}.mix-add:nth-child(2){top:82%}.mix-perfect{position:absolute;left:38%;top:43%;background:#f8bfc3;color:#8c2e44;padding:.25em .7em;font:5cqw Georgia,serif;animation:appear-note .5s ease-out}

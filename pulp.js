@@ -56,7 +56,7 @@ function mountPulp(){
    else if(s===23){blank(()=>swap(24));}
    else{btn('mix-next',[15.5,63.5,14.5,8],()=>location.reload());}
   }
-  render();
+ render();
  }
  openPulp=(initial=2)=>{step=initial; book.classList.add('opened'); render(); page.focus({preventScroll:true}); page.scrollIntoView({behavior:'smooth'});};
 }
